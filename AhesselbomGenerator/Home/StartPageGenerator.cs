@@ -13,6 +13,7 @@ public class StartPageGenerator
     <title>Anders Hesselbom</title>
     <script src=""./today.js""></script>
     <link rel=""stylesheet"" href=""./style5.css"">
+    <link rel=""stylesheet"" href=""./program-demo.css"">
 </head>
 <body>
 
@@ -24,7 +25,7 @@ public class StartPageGenerator
     </header>
 
     <div class=""hero-image""></div>
-
+[programs]
     <div class=""container"">
 [items]
 [today]
@@ -73,10 +74,13 @@ public class StartPageGenerator
 
     public static string GetStartPage(ISettings settings)
     {
+        var programs = File.ReadAllText($"{settings.InputBasePath}programs.txt");
+
         var cards = File.ReadAllText($"{settings.InputBasePath}start_cards.txt");
 
         var page = Template.Replace("[items]", cards)
-            .Replace("[top-menu]", new global::AhesselbomGenerator.Menu.MenuHtmlProcessor("").GenerateResponsiveTopMenu(Config.SourceDirectory, true))
+            .Replace("[programs]", programs)
+            .Replace("[top-menu]", new Menu.MenuHtmlProcessor("").GenerateResponsiveTopMenu(Config.SourceDirectory, true))
             .Replace("[today]", GetToday())
             .Replace("[comments]", FileReader.GetTextFileContent(Path.Combine(Config.SourceDirectory, "comments-home.txt")));
 

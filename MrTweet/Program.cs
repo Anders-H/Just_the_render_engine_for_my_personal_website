@@ -89,7 +89,7 @@ renderProcess.Dispose();
 
 Console.WriteLine("Uploading...");
 ISecrets s = new MySecrets();
-var uploadProcessInfo = new ProcessStartInfo(@"D:\GitRepos\FtpMultiUpload\FtpMultiUpload\bin\Release\net8.0-windows\FtpMultiUpload.exe")
+var uploadProcessInfo = new ProcessStartInfo(@"D:\GitRepos\FtpMultiUpload\FtpMultiUpload\bin\Release\net10.0-windows7.0\FtpMultiUpload.exe")
 {
     Arguments = $@"{s.Target} {s.Username} {s.Password} ""{s.OutputPath}"" ""{s.OutputLog}"""
 };

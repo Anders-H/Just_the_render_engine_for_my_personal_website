@@ -42,7 +42,7 @@ public class HtmlProcessor
             return;
 
         var source = FileReader.GetTextFileContent(Source);
-        var menuMatch = Regex.Match(source, @"<!--Menu:(?<selection>[^>]+)-->");
+        var menuMatch = Regex.Match(source, "<!--Menu:(?<selection>[^>]+)-->");
         _menuSelection = menuMatch.Success ? menuMatch.Groups["selection"].Value : "";
         var rows = Regex.Split(source, @"\n");
 
