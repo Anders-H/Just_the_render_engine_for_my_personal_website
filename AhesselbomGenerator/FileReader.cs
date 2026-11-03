@@ -1,6 +1,9 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Net;
+using System.Net.Http;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace AhesselbomGenerator;
 
@@ -27,11 +30,10 @@ public class FileReader
         return ret;
     }
 
-    public static void DownloadTextFile(string source, string target)
+    public static async Task DownloadTextFile(string source, string target)
     {
-#pragma warning disable SYSLIB0014
-        using var client = new WebClient();
-#pragma warning restore SYSLIB0014
-        client.DownloadFile(source, target);
+        using var client = new HttpClient();
+        var fileContent = await client.GetStringAsync(source);
+        await File.WriteAllTextAsync(target, fileContent, Encoding.UTF8);
     }
 }

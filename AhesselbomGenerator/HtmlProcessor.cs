@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using AhesselbomGenerator.Home;
 
 namespace AhesselbomGenerator;
@@ -36,7 +37,7 @@ public class HtmlProcessor
         Upload = "";
     }
 
-    public void Process()
+    public async Task Process()
     {
         if (Source.IndexOf(@"\publicservice\", StringComparison.Ordinal) > 5 && !Source.EndsWith(@"\publicservice\index.html"))
             return;
@@ -51,10 +52,14 @@ public class HtmlProcessor
         foreach (var row in rows)
         {
             var r = row;
+            RemoteBlogRecord? rec = null;
 
             if (_lastBlogAddress == null)
-                GetLastBlogAddress(out _lastBlogAddress, out _lastBlogHeader, out _lastBlogShortText);
+                rec = await GetLastBlogAddress();
 
+            _lastBlogAddress = rec?.Address ?? "";
+            _lastBlogHeader = rec?.Header ?? "";
+            _lastBlogShortText = rec?.ShortText ?? "";
             _lastTweet ??= GetLastTweet();
 
             r = r.Replace("LAST_BLOG_ADDRESS", _lastBlogAddress);
@@ -63,7 +68,7 @@ public class HtmlProcessor
             r = r.Replace("[&#8230;]", $@"<a href=""{_lastBlogAddress}"">[&#8230;]</a>");
             r = r.Replace("LAST_TWEET", _lastTweet);
 
-            o.AppendLine(r.Trim().StartsWith("<!--") ? ProcessRow(r) : r);
+            o.AppendLine(r.Trim().StartsWith("<!--") ? await ProcessRow(r) : r);
         }
 
         if (string.IsNullOrWhiteSpace(Destination))
@@ -74,7 +79,7 @@ public class HtmlProcessor
         Save(generated);
     }
 
-    private string ProcessRow(string row)
+    private async Task<string> ProcessRow(string row)
     {
         string d;
 
@@ -145,7 +150,7 @@ public class HtmlProcessor
 
             if (!YouTubeSaved)
             {
-                File.WriteAllText($"{Settings.OutputBasePath}rss\\veckanshesselbom_rss.xml", youTube.Rss);
+                await File.WriteAllTextAsync($"{Settings.OutputBasePath}rss\\veckanshesselbom_rss.xml", youTube.Rss);
                 YouTubeSaved = true;
             }
                 
@@ -158,7 +163,7 @@ public class HtmlProcessor
 
             if (!YouTubeSaved)
             {
-                File.WriteAllText($"{Settings.OutputBasePath}rss\\veckanshesselbom_rss.xml", youTube.Rss);
+                await File.WriteAllTextAsync($"{Settings.OutputBasePath}rss\\veckanshesselbom_rss.xml", youTube.Rss);
                 YouTubeSaved = true;
             }
 
@@ -172,28 +177,28 @@ public class HtmlProcessor
         }
 
         if (row.StartsWith("<!--BloggRss:"))
-            return new BloggGenerator(row.ExtractValue()).Generate(true);
+            return await new BloggGenerator(row.ExtractValue()).Generate(true);
 
         if (row.StartsWith("<!--BloggRssTake5:"))
-            return new BloggGenerator(row.ExtractValue(), 5).Generate(true);
+            return await new BloggGenerator(row.ExtractValue(), 5).Generate(true);
 
         if (row.StartsWith("<!--StaticLink:"))
             return FileReader.GetTextFileContent(row.ExtractValue());
 
         if (row.StartsWith("<!--BloggRssHeaders:"))
-            return new BloggGenerator(row.ExtractValue()).Generate(false);
+            return await new BloggGenerator(row.ExtractValue()).Generate(false);
 
         if (row.StartsWith("<!--BloggRssHeaders5:"))
-            return new BloggGenerator(row.ExtractValue(), 5).Generate(false);
+            return await new BloggGenerator(row.ExtractValue(), 5).Generate(false);
 
         if (row.StartsWith("<!--LastBlogHeader:"))
-            return new BloggGenerator(row.ExtractValue()).GetLastBlogHeaderUrl();
+            return await new BloggGenerator(row.ExtractValue()).GetLastBlogHeaderUrl();
 
         if (row.StartsWith("<!--BloggRssHeadersSkip5:"))
-            return new BloggGenerator(row.ExtractValue(), 25).Generate(false, 5);
+            return await new BloggGenerator(row.ExtractValue(), 25).Generate(false, 5);
 
         if (row.StartsWith("<!--PodcastEpisodes:"))
-            return new PodcastEpisodeListGenerator(row.ExtractValue()).Generate();
+            return await new PodcastEpisodeListGenerator(row.ExtractValue()).Generate();
 
         if (row.StartsWith("<!--Breadcrumb:"))
             return new BreadcrumbGenerator(row.ExtractValue()).Generate();
@@ -329,12 +334,13 @@ public class HtmlProcessor
         }
     }
 
-    void GetLastBlogAddress(out string lastBlogAddress, out string lastBlogHeader, out string lastBlogShortText)
+    async Task<RemoteBlogRecord> GetLastBlogAddress()
     {
         const string rssFilename = @"D:\OneDrive\ahesselbom.se2\Output\rss\rss.xml";
         CheckFileIsXml(rssFilename);
         var bloggGenerator = new BloggGenerator(rssFilename);
-        bloggGenerator.GetLast(out lastBlogAddress, out lastBlogHeader, out lastBlogShortText);
+        var result = await bloggGenerator.GetLast();
+        return result;
     }
 
     void CheckFileIsXml(string filename)

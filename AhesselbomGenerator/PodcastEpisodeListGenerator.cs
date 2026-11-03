@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using System.Xml;
 using AhesselbomGenerator.Xml;
 
@@ -20,13 +21,13 @@ public class PodcastEpisodeListGenerator
         _temp = Path.Combine(Path.GetTempPath(), "temp.xml");
     }
 
-    public string Generate()
+    public async Task<string> Generate()
     {
         var dom = new XmlDocument();
 
         if (_filename.StartsWith("http"))
         {
-            FileReader.DownloadTextFile(_filename, _temp);
+            await FileReader.DownloadTextFile(_filename, _temp);
             dom.Load(_temp);
         }
         else

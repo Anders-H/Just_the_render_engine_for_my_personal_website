@@ -1,11 +1,12 @@
 ﻿using System;
+using System.Threading.Tasks;
 
 namespace AhesselbomGenerator;
 
 public class Program
 {
     [STAThread]
-    private static void Main()
+    private static async Task Main()
     {
         var source = new FileList();
         source.LoadFromPath(Config.SourceDirectory);
@@ -27,8 +28,7 @@ public class Program
             Console.WriteLine(sourceFile.FullName);
             
             var htmlProcessor = new HtmlProcessor(sourceFile.FullName);
-            
-            htmlProcessor.Process();
+            await htmlProcessor.Process();
         }
     }
 }

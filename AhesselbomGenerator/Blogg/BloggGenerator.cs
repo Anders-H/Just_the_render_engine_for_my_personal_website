@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Xml;
 using AhesselbomGenerator.Xml;
 
@@ -34,13 +35,13 @@ public class BloggGenerator
         _max = max;
     }
 
-    public string Generate(bool full) =>
-        full ? GenerateFull() : GenerateHeadersList();
+    public async Task<string> Generate(bool full) =>
+        full ? await GenerateFull() : (await GenerateHeadersList(0)).Content;
 
-    public string Generate(bool full, int skip) =>
-        full ? GenerateFull(skip) : GenerateHeadersList(skip);
+    public async Task<string> Generate(bool full, int skip) =>
+        full ? await GenerateFull(skip) : (await GenerateHeadersList(skip)).Content;
 
-    private string GenerateFull(int skip = 0)
+    private async Task<string> GenerateFull(int skip = 0)
     {
         var dom = new XmlDocument();
         var filename = _filename;
@@ -57,7 +58,7 @@ public class BloggGenerator
 
             if (temp[1].StartsWith("http"))
             {
-                FileReader.DownloadTextFile(temp[1], _tempComment);
+                await FileReader.DownloadTextFile(temp[1], _tempComment);
                 commentsDom.Load(_tempComment);
             }
             else
@@ -79,7 +80,7 @@ public class BloggGenerator
 
         if (filename.StartsWith("http"))
         {
-            FileReader.DownloadTextFile(filename, _temp);
+            await FileReader.DownloadTextFile(filename, _temp);
             dom.Load(_temp);
         }
         else
@@ -157,25 +158,19 @@ public class BloggGenerator
         return s.ToString().Replace("<br><br>", "<br>");
     }
 
-    public string GetLastBlogHeaderUrl()
+    public async Task<RemoteBlogRecord> GetLast() =>
+        await GenerateHeadersList(0);
+
+    public async Task<string> GetLastBlogHeaderUrl()
     {
-        GetLast(out var address, out var header, out _);
-        return $@"<a href=""{address}"">{header}</a>";
+        var rec = await GenerateHeadersList(0);
+        return $@"<a href=""{rec.Address}"">{rec.Header}</a>";
     }
-
-    public void GetLast(out string address, out string header, out string shortText)
+    private async Task<RemoteBlogRecord> GenerateHeadersList(int skip)
     {
-        GenerateHeadersList(out address, out header, out shortText);
-    }
-
-    private string GenerateHeadersList(int skip = 0) =>
-        GenerateHeadersList(out _, out _, out _, skip);
-
-    private string GenerateHeadersList(out string address, out string header, out string shortText, int skip = 0)
-    {
-        address = "";
-        header = "";
-        shortText = "";
+        var address = "";
+        var header = "";
+        var shortText = "";
         var dom = new XmlDocument();
         var filename = _filename;
         var comments = new CommentList();
@@ -191,7 +186,7 @@ public class BloggGenerator
 
             if (temp[1].StartsWith("http"))
             {
-                FileReader.DownloadTextFile(temp[1], _tempComment);
+                await FileReader.DownloadTextFile(temp[1], _tempComment);
                 commentsDom.Load(_tempComment);
             }
             else
@@ -213,7 +208,7 @@ public class BloggGenerator
 
         if (filename.StartsWith("http"))
         {
-            FileReader.DownloadTextFile(filename, _temp);
+            await FileReader.DownloadTextFile(filename, _temp);
             CheckFileIsXml(_temp);
             dom.Load(_temp);
         }
@@ -282,12 +277,12 @@ public class BloggGenerator
             added = true;
         }
 
-        return s.ToString();
+        return new RemoteBlogRecord(address, header, shortText, s.ToString());
     }
 
     private static void CheckFileIsXml(string filename)
     {
-        var content = "";
+        string content;
 
         using (var sr = new StreamReader(filename))
         {
