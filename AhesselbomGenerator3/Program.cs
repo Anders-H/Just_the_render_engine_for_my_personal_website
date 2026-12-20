@@ -7,7 +7,9 @@ var outputDirectory = Path.Combine(siteDirectory, "Output");
 await RssDownloader.DownloadAllAsync(rssDirectory, SiteSources.RssCaches);
 var publicRssDirectory = Path.Combine(outputDirectory, "rss");
 Directory.CreateDirectory(publicRssDirectory);
-var publicRssFiles = SiteSources.RssCaches.Select(cache => cache.FileName).Append(SiteSources.TwitterFile);
+var publicRssFiles = SiteSources.RssCaches.Select(cache => cache.FileName)
+    .Append(SiteSources.TwitterFile)
+    .Append(SiteSources.VeckansHesselbomFile);
 
 foreach (var fileName in publicRssFiles)
 {

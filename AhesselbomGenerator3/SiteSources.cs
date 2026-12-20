@@ -47,6 +47,7 @@ internal static class SiteSources
 
     internal const string PoliticsBlogFile = "rss.xml";
     internal const string TwitterFile = "ahesselbom_x_rss.xml";
+    internal const string VeckansHesselbomFile = "veckanshesselbom_rss.xml";
 
     internal const string InteEnSingelFile = "inte-en-singel-original.xml";
     internal const string BlevDetEnKlassikerFile = "blev-det-en-klassiker.xml";
