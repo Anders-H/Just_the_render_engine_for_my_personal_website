@@ -1,6 +1,8 @@
-﻿using System.Diagnostics;
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using MrTweet;
+using System.Data.Common;
+using System.Diagnostics;
+using System.Text;
 
 const string dSource = "Data Source=.";
 const string dName = "Initial Catalog=WebSiteTweetDatabase";
@@ -80,21 +82,88 @@ cmdSave.Parameters.AddWithValue("@Date", tweetDate);
 cmdSave.Parameters.AddWithValue("@Text", text);
 cmdSave.Parameters.AddWithValue("@TweetLink", tweetLink);
 cmdSave.ExecuteNonQuery();
+
+var twitterRss = GenerateRssFile(cn);
+File.WriteAllText(@"D:\OneDrive\ahesselbom.se3\Output\rss\ahesselbom_x_rss.xml", twitterRss);
 cn.Close();
 
-Console.WriteLine("Generating https://ahesselbom.se/...");
-var renderProcess = Process.Start(@"D:\GitRepos\Just_the_render_engine_for_my_personal_website\AhesselbomGenerator\bin\Release\net10.0-windows7.0\AhesselbomGenerator.exe");
-renderProcess.WaitForExit();
-renderProcess.Dispose();
-
-Console.WriteLine("Uploading...");
-ISecrets s = new MySecrets();
-var uploadProcessInfo = new ProcessStartInfo(@"D:\GitRepos\FtpMultiUpload\FtpMultiUpload\bin\Release\net10.0-windows7.0\FtpMultiUpload.exe")
-{
-    Arguments = $@"{s.Target} {s.Username} {s.Password} ""{s.OutputPath}"" ""{s.OutputLog}"""
-};
-var uploadProcess = Process.Start(uploadProcessInfo);
-uploadProcess!.WaitForExit();
-uploadProcess.Dispose();
-
 Console.WriteLine("Happy computer, good computer! Bye!");
+
+return;
+
+static string GenerateRssFile(SqlConnection cn)
+{
+    var s = new StringBuilder();
+    var cmd = new SqlCommand("SELECT TOP 100 [Date], [Text], TweetLink FROM dbo.Tweet ORDER BY [Date] DESC", cn);
+    var r = cmd.ExecuteReader();
+
+    s.AppendLine($@"<?xml version=""1.0"" encoding=""UTF-8"" ?>
+<rss version=""2.0"" xmlns:atom=""http://www.w3.org/2005/Atom"">
+<channel>
+  <atom:link href=""https://ahesselbom.se/rss/ahesselbom_x_rss.xml"" rel=""self"" type=""application/rss+xml"" />
+  <title>Anders Hesselbom på X (Twitter)</title>
+  <link>https://x.com/ahesselbom</link>
+  <lastBuildDate>{FormatDate(DateTime.Now)}</lastBuildDate>
+  <description>Programmerare, skeptiker, sekulärhumanist, antirasist, podcastproducent och författare till bok om C64. Tweets in Swedish on politics and religion.</description>");
+
+    while (r.Read())
+    {
+        var date = r.GetDateTime(0);
+        var text = r.GetString(1).Replace("&", "&amp;");
+        var link = r.GetString(2);
+        s.AppendLine($@"  <item>
+    <guid isPermaLink=""true"">{link}</guid>
+    <pubDate>{FormatDate(date)}</pubDate>
+    <title>{text}</title>
+    <link>{link}</link>
+    <description>{text}</description>
+  </item>");
+    }
+
+    s.AppendLine(@"</channel>
+</rss>");
+    r.Close();
+    return s.ToString();
+}
+
+static string FormatDate(DateTime dt)
+{
+    var y = dt.Year.ToString("0000");
+    var h = dt.Hour.ToString("00");
+    var m = dt.Minute.ToString("00");
+    var d = dt.Day.ToString("00");
+    var dayOfWeek = DayOfWeekAsString(dt.DayOfWeek);
+    var month = MonthAsString(dt.Month);
+    return $"{dayOfWeek}, {d} {month} {y} {h}:{m}:00 +0200";
+}
+
+static string MonthAsString(int month) =>
+    month switch
+    {
+        1 => "Jan",
+        2 => "Feb",
+        3 => "Mar",
+        4 => "Apr",
+        5 => "May",
+        6 => "Jun",
+        7 => "Jul",
+        8 => "Aug",
+        9 => "Sep",
+        10 => "Oct",
+        11 => "Nov",
+        12 => "Dec",
+        _ => throw new ArgumentOutOfRangeException()
+    };
+
+static string DayOfWeekAsString(DayOfWeek dayOfWeek) =>
+    dayOfWeek switch
+    {
+        DayOfWeek.Sunday => "Sun",
+        DayOfWeek.Monday => "Mon",
+        DayOfWeek.Tuesday => "Tue",
+        DayOfWeek.Wednesday => "Wed",
+        DayOfWeek.Thursday => "Thu",
+        DayOfWeek.Friday => "Fri",
+        DayOfWeek.Saturday => "Sat",
+        _ => throw new ArgumentOutOfRangeException()
+    };
