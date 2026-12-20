@@ -1,7 +1,4 @@
 ﻿using Microsoft.Data.SqlClient;
-using MrTweet;
-using System.Data.Common;
-using System.Diagnostics;
 using System.Text;
 
 const string dSource = "Data Source=.";
