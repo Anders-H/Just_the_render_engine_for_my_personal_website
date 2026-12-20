@@ -7,7 +7,9 @@ var outputDirectory = Path.Combine(siteDirectory, "Output");
 await RssDownloader.DownloadAllAsync(rssDirectory, SiteSources.RssCaches);
 var publicRssDirectory = Path.Combine(outputDirectory, "rss");
 Directory.CreateDirectory(publicRssDirectory);
-foreach (var (fileName, _) in SiteSources.RssCaches)
+var publicRssFiles = SiteSources.RssCaches.Select(cache => cache.FileName).Append(SiteSources.TwitterFile);
+
+foreach (var fileName in publicRssFiles)
 {
     var destination = Path.Combine(publicRssDirectory, fileName);
     var temporaryPath = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
