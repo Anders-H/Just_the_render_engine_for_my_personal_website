@@ -30,7 +30,7 @@ internal static class SiteGenerator
             }
             else if (page.Template == SiteSources.Templates.About && main.Contains("{{tweets}}", StringComparison.Ordinal))
             {
-                var tweets = TwitterPosts.RenderLatest(Path.Combine(rssDirectory, SiteSources.TwitterFile));
+                var tweets = TwitterPosts.RenderLatest(Path.Combine(outputDirectory, "rss", SiteSources.TwitterFile));
                 main = HtmlTemplate.Render(main, new Dictionary<string, string> { ["tweets"] = tweets });
             }
             else if (page.Template == SiteSources.Templates.Podcasts)
