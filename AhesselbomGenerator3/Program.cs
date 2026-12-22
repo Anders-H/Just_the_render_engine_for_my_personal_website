@@ -27,4 +27,4 @@ foreach (var (fileName, _) in SiteSources.RssCaches)
 
 await RssDownloader.DownloadAllAsync(rssDirectory, SiteSources.RssDownloads);
 await SiteGenerator.GenerateAsync(Path.Combine(siteDirectory, "Source"), rssDirectory, outputDirectory);
-Console.WriteLine($"Fem sidor har genererats i {Path.GetFullPath(outputDirectory)}.");
+Console.WriteLine($"Webbsidorna har genererats i {Path.GetFullPath(outputDirectory)}.");

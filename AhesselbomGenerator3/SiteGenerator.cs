@@ -11,6 +11,9 @@ internal static class SiteGenerator
         new("RSS", SiteSources.Templates.Rss, "rss/index.html", "/rss/", "RSS-flöden för bloggar, poddar och andra publiceringar."),
         new("Podcasts", SiteSources.Templates.Podcasts, "podcast/index.html", "/podcast/", "Podcasts med Anders Hesselbom."),
         new("Hall of fame", SiteSources.Templates.HallOfFame, "hall-of-fame/index.html", "/hall-of-fame/", "Citat om yttrandefrihet, skepticism och demokrati."),
+        // ---- Not in menu ---- //
+        new("Public Service", "public-service.html", "publicservice/index.html", "/publicservice/", "Folkbildning om Public Service.", false),
+        new("Commodore", "commodore.html", "commodore/index.html", "/commodore/", "Commodore", false),
     ];
 
     internal static async Task GenerateAsync(string sourceDirectory, string rssDirectory, string outputDirectory)
@@ -67,7 +70,7 @@ internal static class SiteGenerator
 
     private static string RenderMenu(Page current)
     {
-        return string.Join(Environment.NewLine, Pages.Select(page =>
+        return string.Join(Environment.NewLine, Pages.Where(page => page.ShowInMenu).Select(page =>
         {
             var active = page == current ? " aria-current=\"page\"" : "";
             var href = WebUtility.HtmlEncode("https://ahesselbom.se" + page.PublicPath);
@@ -110,7 +113,7 @@ internal static class SiteGenerator
         }
     }
 
-    private sealed record Page(string Label, string Template, string OutputPath, string PublicPath, string Description)
+    private sealed record Page(string Label, string Template, string OutputPath, string PublicPath, string Description, bool ShowInMenu = true)
     {
         internal bool IsHome => Template == SiteSources.Templates.Home;
     }
