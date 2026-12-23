@@ -38,29 +38,9 @@ internal static class PodcastEpisodes
             throw new InvalidDataException($"Poddavsnittet saknar giltigt publiceringsdatum: {title}");
         }
 
-        var url = ReadWebAddress(item.Element("link")?.Value)
-            ?? throw new InvalidDataException($"Poddavsnittet saknar giltig webbadress: {title}");
-
-        if (episodeDirectory is not null)
-        {
-            var guid = ReadWebAddress(item.Element("guid")?.Value);
-            if (guid is not null && guid.GetLeftPart(UriPartial.Query) == url.AbsoluteUri
-                && int.TryParse(guid.Fragment.AsSpan().TrimStart('#'), NumberStyles.None,
-                    CultureInfo.InvariantCulture, out var episodeNumber))
-            {
-                url = new Uri(url, $"{episodeDirectory}/{episodeNumber.ToString(CultureInfo.InvariantCulture)}.html");
-            }
-        }
+        var url = RssItemLink.Read(item, episodeDirectory);
 
         return new Episode(title, url, published);
-    }
-
-    private static Uri? ReadWebAddress(string? value)
-    {
-        return Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var url)
-            && (url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp)
-            ? url
-            : null;
     }
 
     private static string RenderEpisode(Episode episode)

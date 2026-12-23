@@ -46,6 +46,10 @@ internal static class SiteGenerator
                 });
             }
 
+            else if (page.Template == SiteSources.Templates.Rss)
+            {
+                main = HtmlTemplate.Render(main, RssPreviews.Read(rssDirectory, outputDirectory));
+            }
             var root = page.IsHome ? "" : "../";
             var title = page.IsHome ? "Anders Hesselbom" : $"{page.Label} – Anders Hesselbom";
 
