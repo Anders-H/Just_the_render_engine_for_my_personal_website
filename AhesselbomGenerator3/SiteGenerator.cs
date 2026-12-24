@@ -12,6 +12,7 @@ internal static class SiteGenerator
         new("Podcasts", SiteSources.Templates.Podcasts, "podcast/index.html", "/podcast/", "Podcasts med Anders Hesselbom."),
         new("Hall of fame", SiteSources.Templates.HallOfFame, "hall-of-fame/index.html", "/hall-of-fame/", "Citat om yttrandefrihet, skepticism och demokrati."),
         // ---- Not in menu ---- //
+        new("Program", "program.html", "program/index.html", "/program/", "Mina program och deras hemsidor.", ShowInMenu: false),
         new("Public Service", "public-service.html", "publicservice/index.html", "/publicservice/", "Folkbildning om Public Service.", false),
         new("Commodore", "commodore.html", "commodore/index.html", "/commodore/", "Commodore", false),
     ];
